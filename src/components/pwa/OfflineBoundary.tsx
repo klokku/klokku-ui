@@ -4,6 +4,7 @@ import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} fro
 import {ConnectionBlockedContext} from "./connectionContext";
 import {SESSION_EXPIRED_EVENT, SessionExpiredEvent} from "@/lib/sessionExpired";
 import {probeConnection} from "@/lib/probeConnection";
+import {isServiceUnavailable} from "@/lib/serviceUnavailable";
 
 export function OfflineBoundary({children, onReconnected}: PropsWithChildren<{onReconnected?: () => void}>) {
     const [online, setOnline] = useState(() => navigator.onLine);
@@ -27,6 +28,7 @@ export function OfflineBoundary({children, onReconnected}: PropsWithChildren<{on
             if (sessionProfileUid.current) {
                 sessionTimeout = window.setTimeout(() => controller.abort(), 5000);
                 const session = await fetch("/api/user/current", {cache: "no-store", signal: controller.signal});
+                if (isServiceUnavailable(session.status)) throw new Error("Server unavailable");
                 if (!session.ok || (await session.json()).uid !== sessionProfileUid.current) {
                     setMessage("Sign in with the same account, then choose Continue after signing in.");
                     return;
