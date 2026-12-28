@@ -1,0 +1,8 @@
+version: 1
+environment-paths:
+  directories:
+    build-tmp:
+      lifecycle: turn
+  environment:
+    - name: TMPDIR
+      directory: build-tmp
